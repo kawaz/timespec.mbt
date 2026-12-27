@@ -7,7 +7,7 @@ on:
       - "moon.mod"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   check-version:
@@ -88,9 +88,35 @@ jobs:
             echo "New version detected: v${CURRENT_VERSION}"
           fi
 
-  release:
+  publish:
     needs: check-version
     if: needs.check-version.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: chawyehsu/setup-moonup@v1
+      - run: moon version --all
+      - run: moon update
+      - run: moon check --deny-warn
+      - run: moon test --target all
+
+      - name: Publish to mooncakes.io
+        env:
+          MOONCAKES_TOKEN: ${{ secrets.MOONCAKES_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$MOONCAKES_TOKEN" ]; then
+            echo "::error::MOONCAKES_TOKEN secret is not set"
+            exit 1
+          fi
+          trap 'rm -f ~/.moon/credentials.json' EXIT
+          echo "$MOONCAKES_TOKEN" > ~/.moon/credentials.json
+          moon publish
+
+  release:
+    needs: [check-version, publish]
     runs-on: ubuntu-latest
     permissions:
       contents: write

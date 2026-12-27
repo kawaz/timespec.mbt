@@ -123,4 +123,4 @@ push: check-on-default-branch ci check-translations check-version-bumped
 
 # release.yml workflow が success になった時のフォローアクション
 on-success-release:
-    @echo "Released v$(bump-semver get moon.mod)"
+    @echo "Released v$(bump-semver get moon.mod) to mooncakes.io"
