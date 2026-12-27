@@ -19,7 +19,7 @@ fn format_duration(d : Duration) -> String {
   } else {
     ms
   }
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   buf.write_string(sign)
   if remain == 0L {
     buf.write_string("0s")
@@ -84,7 +84,7 @@ fn format_duration(d : Duration) -> String {
 ///|
 pub fn TimeSpec::to_cli_string(
   self : TimeSpec,
-  epoch? : EpochTime = EpochTime(0L),
+  epoch~ : EpochTime = EpochTime(0L),
 ) -> String {
   match self {
     Absolute(epoch_time, _) => {

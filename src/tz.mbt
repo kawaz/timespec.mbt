@@ -19,7 +19,7 @@ pub fn local_tz_offset() -> TzOffset {
 /// - Otherwise → `Min(n)`
 
 ///|
-fn normalize_tz_offset(minutes : Int) -> TzOffset {
+fn normalize_tz_offset(minutes : Int32) -> TzOffset {
   if minutes == 0 {
     Utc
   } else if minutes % 60 == 0 {
@@ -34,7 +34,7 @@ fn normalize_tz_offset(minutes : Int) -> TzOffset {
 /// `Local` is resolved to the system timezone before conversion.
 
 ///|
-fn tz_offset_to_minutes(tz : TzOffset) -> Int {
+fn tz_offset_to_minutes(tz : TzOffset) -> Int32 {
   match tz {
     Utc => 0
     Hour(h) => h * 60
@@ -87,7 +87,7 @@ pub fn parse_tz_offset(input : String) -> TzOffset raise ParseError {
   }
   // Get the leading sign
   let mut pos = 0
-  let sign : Int = match s.get_char(pos) {
+  let sign : Int32 = match s.get_char(pos) {
     Some('+') => {
       pos += 1
       1
@@ -100,7 +100,7 @@ pub fn parse_tz_offset(input : String) -> TzOffset raise ParseError {
   }
   // Detect duration format: check if h, m, or s appears from pos onward
   let is_duration = contains_duration_unit(s, pos)
-  let total_minutes : Int = if is_duration {
+  let total_minutes : Int32 = if is_duration {
     // Pass the original trimmed string to parse_duration
     let trimmed = input.trim().to_owned()
     let dur = parse_duration(trimmed, default_sign=Plus)
@@ -129,7 +129,7 @@ pub fn parse_tz_offset(input : String) -> TzOffset raise ParseError {
 /// at or after position `start`, to distinguish duration format from numeric format.
 
 ///|
-fn contains_duration_unit(s : StringView, start : Int) -> Bool {
+fn contains_duration_unit(s : StringView, start : Int32) -> Bool {
   let mut i = start
   while i < s.length() {
     match s.get_char(i) {
@@ -146,9 +146,9 @@ fn contains_duration_unit(s : StringView, start : Int) -> Bool {
 ///|
 fn parse_numeric_offset(
   s : StringView,
-  start : Int,
-  sign : Int,
-) -> Int raise ParseError {
+  start : Int32,
+  sign : Int32,
+) -> Int32 raise ParseError {
   let mut pos = start
   // Read the first numeric part (TZ offset is at most 4 digits for HHMM)
   let mut first_num = 0

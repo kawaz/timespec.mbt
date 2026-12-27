@@ -1,0 +1,7 @@
+_build/
+.repos/
+/docs/
+/justfile
+/CLAUDE.md
+**/*_test.mbt
+**/*_wbtest.mbt

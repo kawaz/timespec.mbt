@@ -3,7 +3,7 @@
 /// the opposite convention (e.g. JST is -540 in JS, but +540 here).
 
 ///|
-extern "js" fn local_tz_offset_minutes_ffi() -> Int =
+extern "js" fn local_tz_offset_minutes_ffi() -> Int32 =
   #| function() {
   #|   return -new Date().getTimezoneOffset();
   #| }

@@ -2,6 +2,6 @@
 /// WASI does not provide a timezone API, so this always returns 0.
 
 ///|
-fn local_tz_offset_minutes_ffi() -> Int {
+fn local_tz_offset_minutes_ffi() -> Int32 {
   0
 }

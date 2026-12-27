@@ -39,11 +39,11 @@
 ///|
 pub fn parse_timespec(
   input : String,
-  epoch? : EpochTime = EpochTime(0L),
-  default_sign? : Sign = Plus,
-  default_tz_offset? : TzOffset = Local,
-  now? : () -> UInt64 = @env.now,
-  parse_datetime? : (String) -> Int64? = default_parse_datetime,
+  epoch~ : EpochTime = EpochTime(0L),
+  default_sign~ : Sign = Plus,
+  default_tz_offset~ : TzOffset = Local,
+  now~ : () -> UInt64 = @env.now,
+  parse_datetime~ : (String) -> Int64? = default_parse_datetime,
 ) -> TimeSpec? raise ParseError {
   let s = input.trim()
   if s.length() == 0 {
@@ -122,7 +122,7 @@ pub fn parse_timespec(
   }
   pos = skip_spaces(s, pos)
   // Scan the string: accumulate duration segment ms directly, buffer non-duration parts
-  let non_duration_buf = StringBuilder::new()
+  let non_duration_buf = StringBuilder()
   let mut has_duration = false
   let mut total_duration_ms = 0L
   // Apply leading sign: negate applies to the first unsigned duration segment group
@@ -390,8 +390,8 @@ pub fn parse_timespec(
 ///|
 fn probe_duration_segment(
   s : StringView,
-  pos : Int,
-) -> (Int64, Bool, Int)? raise ParseError {
+  pos : Int32,
+) -> (Int64, Bool, Int32)? raise ParseError {
   // Read the digit part
   let mut p = pos
   while p < s.length() {
@@ -439,7 +439,7 @@ fn probe_duration_segment(
 /// could start (potential duration segment boundary).
 
 ///|
-fn scan_non_duration(s : StringView, start : Int) -> Int {
+fn scan_non_duration(s : StringView, start : Int32) -> Int32 {
   let mut pos = start
   while pos < s.length() {
     match s.get_char(pos) {
@@ -526,7 +526,7 @@ fn split_datetime_and_timeofday(s : String) -> (String, String) {
 /// Checks whether four consecutive ASCII digits exist starting at `pos` in a StringView.
 
 ///|
-fn is_four_digits_at_sv(s : StringView, pos : Int) -> Bool {
+fn is_four_digits_at_sv(s : StringView, pos : Int32) -> Bool {
   if pos + 4 > s.length() {
     return false
   }
@@ -543,7 +543,7 @@ fn is_four_digits_at_sv(s : StringView, pos : Int) -> Bool {
 /// Consumes digits, separators, T, colon, dot, Z, and timezone offset.
 
 ///|
-fn find_datetime_end_sv(s : StringView, start : Int) -> Int {
+fn find_datetime_end_sv(s : StringView, start : Int32) -> Int32 {
   let mut pos = start
   let mut after_t = false
   while pos < s.length() {
@@ -589,7 +589,7 @@ fn find_datetime_end_sv(s : StringView, start : Int) -> Int {
 /// Returns end position if TZ offset, or sign_pos if duration sign.
 
 ///|
-fn probe_tz_offset_sv(s : StringView, sign_pos : Int) -> Int {
+fn probe_tz_offset_sv(s : StringView, sign_pos : Int32) -> Int32 {
   let mut pos = sign_pos + 1
   let digit_start = pos
   while pos < s.length() {

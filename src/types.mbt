@@ -7,7 +7,8 @@
 /// as well as scalar multiplication via `Duration::scale`.
 
 ///|
-pub(all) struct Duration(Int64) derive(Eq, Debug, Compare)
+#derive(Eq, Debug, Compare)
+pub(all) struct Duration(Int64)
 
 /// Returns the duration value in milliseconds.
 
@@ -23,7 +24,8 @@ pub fn Duration::to_ms(self : Duration) -> Int64 {
 /// but can be shifted via the `epoch` parameter in parse functions.
 
 ///|
-pub(all) struct EpochTime(Int64) derive(Eq, Debug, Compare)
+#derive(Eq, Debug, Compare)
+pub(all) struct EpochTime(Int64)
 
 /// Returns the epoch time value in milliseconds.
 
@@ -46,10 +48,11 @@ pub fn EpochTime::to_ms(self : EpochTime) -> Int64 {
 /// For datetime-only inputs, the `Duration` is `Duration(0L)`.
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum TimeSpec {
   Absolute(EpochTime, Duration)
   Relative(EpochTime, Duration)
-} derive(Eq, Debug)
+}
 
 /// Returns the resolved epoch time.
 
@@ -93,10 +96,11 @@ pub fn TimeSpec::to_epoch_ms(self : TimeSpec) -> Int64 {
 /// the absolute side serves as an anchor for resolving the relative side.
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct TimeRange {
   since : TimeSpec?
   until : TimeSpec?
-} derive(Eq, Debug)
+}
 
 /// Controls how unsigned (no explicit `+` or `-`) duration inputs are interpreted.
 ///
@@ -108,11 +112,12 @@ pub(all) struct TimeRange {
 /// - `Reject` — unsigned is an error; an explicit sign is required to avoid ambiguity.
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum Sign {
   Minus
   Plus
   Reject
-} derive(Eq, Debug)
+}
 
 /// A timezone offset from UTC.
 ///
@@ -122,18 +127,56 @@ pub(all) enum Sign {
 /// - `Min(n)` — offset in minutes for non-whole-hour zones (e.g. `Min(330)` for `+05:30`).
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum TzOffset {
   Utc
   Local
-  Hour(Int)
-  Min(Int)
-} derive(Eq, Debug)
+  Hour(Int32)
+  Min(Int32)
+}
 
 /// Error type raised when parsing fails.
 ///
 /// Contains a human-readable message describing the parse failure.
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror ParseError {
   ParseError(String)
-} derive(Eq, Debug)
+}
+
+///|
+pub extend Duration with Eq::{equal}
+
+///|
+pub extend EpochTime with Eq::{equal}
+
+///|
+pub extend TimeSpec with Eq::{equal}
+
+///|
+pub extend TimeRange with Eq::{equal}
+
+///|
+pub extend Sign with Eq::{equal}
+
+///|
+pub extend TzOffset with Eq::{equal}
+
+///|
+pub extend ParseError with Eq::{equal}
+
+///|
+pub extend Duration with Compare::{compare}
+
+///|
+pub extend EpochTime with Compare::{compare}
+
+///|
+pub extend Duration with Add::{add}
+
+///|
+pub extend Duration with Sub::{sub}
+
+///|
+pub extend Duration with Neg::{neg}

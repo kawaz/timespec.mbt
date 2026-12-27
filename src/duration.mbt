@@ -92,7 +92,7 @@ pub fn EpochTime::add_duration(self : EpochTime, d : Duration) -> EpochTime {
 fn checked_add(
   a : Int64,
   b : Int64,
-  msg? : String = "overflow",
+  msg~ : String = "overflow",
 ) -> Int64 raise ParseError {
   let result = a + b
   // Overflow detection: sign has flipped
@@ -109,7 +109,7 @@ fn checked_add(
 fn checked_mul(
   a : Int64,
   b : Int64,
-  msg? : String = "overflow",
+  msg~ : String = "overflow",
 ) -> Int64 raise ParseError {
   if a == 0L || b == 0L {
     return 0L
@@ -149,7 +149,7 @@ fn checked_mul(
 ///|
 pub fn parse_duration(
   input : String,
-  default_sign? : Sign = Plus,
+  default_sign~ : Sign = Plus,
 ) -> Duration raise ParseError {
   let s = input.trim()
   if s.length() == 0 {
@@ -310,7 +310,7 @@ pub fn parse_duration(
 /// Returns the position of the first non-whitespace character.
 
 ///|
-fn skip_spaces(s : StringView, start : Int) -> Int {
+fn skip_spaces(s : StringView, start : Int32) -> Int32 {
   let mut pos = start
   while pos < s.length() {
     match s.get_char(pos) {
@@ -331,8 +331,8 @@ fn skip_spaces(s : StringView, start : Int) -> Int {
 ///|
 fn parse_number(
   s : StringView,
-  start : Int,
-) -> (Int64, Double, Int) raise ParseError {
+  start : Int32,
+) -> (Int64, Double, Int32) raise ParseError {
   let mut pos = start
   let mut integer_part = 0L
   // Integer part
@@ -393,7 +393,7 @@ fn parse_number(
 /// character or EOF (to prevent partial matches like "min" matching "minutes").
 
 ///|
-fn try_match_word(s : StringView, pos : Int, word : String) -> Bool {
+fn try_match_word(s : StringView, pos : Int32, word : String) -> Bool {
   let wlen = word.length()
   if pos + wlen > s.length() {
     return false
@@ -420,7 +420,7 @@ fn try_match_word(s : StringView, pos : Int, word : String) -> Bool {
 /// Raises `ParseError` for unknown or sub-millisecond units (`us`, `ns`).
 
 ///|
-fn parse_unit(s : StringView, pos : Int) -> (Int64, Int) raise ParseError {
+fn parse_unit(s : StringView, pos : Int32) -> (Int64, Int32) raise ParseError {
   match s.get_char(pos) {
     Some('w') =>
       match s.get_char(pos + 1) {

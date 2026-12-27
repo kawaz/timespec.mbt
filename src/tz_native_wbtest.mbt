@@ -1,7 +1,7 @@
 ///|
 /// C: setenv(name, value, overwrite)
 #borrow(name, value)
-extern "C" fn setenv(name : Bytes, value : Bytes, overwrite : Int) -> Int = "setenv"
+extern "C" fn setenv(name : Bytes, value : Bytes, overwrite : Int32) -> Int32 = "setenv"
 
 ///|
 /// C: tzset() — TZ 環境変数の変更を反映
@@ -11,7 +11,7 @@ extern "C" fn tzset() = "tzset"
 /// ヘルパー: MoonBit 文字列を null 終端 UTF-8 Bytes に変換
 fn to_c_string(s : String) -> Bytes {
   let buf = Buffer()
-  buf.write_string_utf8(s.view())
+  buf.write_string_utf8(s[:])
   buf.write_byte(b'\x00')
   buf.to_bytes()
 }

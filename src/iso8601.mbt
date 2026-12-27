@@ -31,7 +31,7 @@ pub fn default_parse_datetime(input : String) -> Int64? {
 
 ///|
 pub fn make_parse_datetime(
-  default_tz_offset? : TzOffset = Local,
+  default_tz_offset~ : TzOffset = Local,
 ) -> (String) -> Int64? {
   fn(input) {
     Some(parse_iso8601(input, default_tz_offset~)) catch {
@@ -53,7 +53,7 @@ pub fn make_parse_datetime(
 ///|
 fn parse_iso8601_with_tz(
   input : String,
-  default_tz_offset? : TzOffset = Local,
+  default_tz_offset~ : TzOffset = Local,
 ) -> (Int64, TzOffset?) raise ParseError {
   let s = input.trim()
   if s.length() == 0 {
@@ -360,7 +360,7 @@ fn detect_tz_suffix(input : String) -> TzOffset? {
 /// Returns the numeric value of the ASCII digit at position `pos`.
 
 ///|
-fn digit_value_at(s : StringView, pos : Int) -> Int {
+fn digit_value_at(s : StringView, pos : Int32) -> Int32 {
   match s.get_char(pos) {
     Some(c) => c.to_int() - '0'.to_int()
     None => 0
@@ -374,8 +374,8 @@ fn digit_value_at(s : StringView, pos : Int) -> Int {
 ///|
 fn parse_tz_suffix(
   s : StringView,
-  pos : Int,
-) -> (Bool, Int, Int) raise ParseError {
+  pos : Int32,
+) -> (Bool, Int32, Int32) raise ParseError {
   let mut p = pos
   let mut has_tz = false
   let mut tz_offset_min = 0
@@ -387,7 +387,7 @@ fn parse_tz_suffix(
         has_tz = true
       }
       Some('+') | Some('-') => {
-        let sign : Int = match s.get_char(p) {
+        let sign : Int32 = match s.get_char(p) {
           Some('+') => 1
           _ => -1
         }
@@ -429,7 +429,7 @@ fn parse_tz_suffix(
 ///|
 fn resolve_tz(
   has_tz : Bool,
-  tz_offset_min : Int,
+  tz_offset_min : Int32,
   default_tz_offset : TzOffset,
 ) -> (TzOffset, TzOffset?) {
   if has_tz {
@@ -449,7 +449,7 @@ fn resolve_tz(
 ///|
 fn parse_iso8601(
   input : String,
-  default_tz_offset? : TzOffset = Local,
+  default_tz_offset~ : TzOffset = Local,
 ) -> Int64 raise ParseError {
   parse_iso8601_with_tz(input, default_tz_offset~).0
 }
@@ -465,10 +465,10 @@ fn parse_iso8601(
 ///|
 fn parse_int_digits(
   s : StringView,
-  start : Int,
-  min_digits : Int,
-  max_digits : Int,
-) -> (Int, Int) raise ParseError {
+  start : Int32,
+  min_digits : Int32,
+  max_digits : Int32,
+) -> (Int32, Int32) raise ParseError {
   let mut pos = start
   let mut value = 0
   let mut count = 0
@@ -499,7 +499,7 @@ fn parse_int_digits(
 /// Returns whether the character at position `pos` is an ASCII digit.
 
 ///|
-fn is_digit_at(s : StringView, pos : Int) -> Bool {
+fn is_digit_at(s : StringView, pos : Int32) -> Bool {
   match s.get_char(pos) {
     Some(c) => c.is_ascii_digit()
     None => false
@@ -516,9 +516,9 @@ fn is_digit_at(s : StringView, pos : Int) -> Bool {
 ///|
 fn parse_frac_digits(
   s : StringView,
-  start : Int,
-  max_digits : Int,
-) -> (Int, Int, Int) {
+  start : Int32,
+  max_digits : Int32,
+) -> (Int32, Int32, Int32) {
   let mut pos = start
   let mut value = 0
   let mut count = 0
@@ -548,7 +548,7 @@ fn parse_frac_digits(
 /// Skips an optional date separator (`-` or `/`) at position `pos`.
 
 ///|
-fn skip_date_sep(s : StringView, pos : Int) -> Int {
+fn skip_date_sep(s : StringView, pos : Int32) -> Int32 {
   match s.get_char(pos) {
     Some('-') | Some('/') => pos + 1
     _ => pos
@@ -558,7 +558,7 @@ fn skip_date_sep(s : StringView, pos : Int) -> Int {
 /// Skips an optional time separator (`:`) at position `pos`.
 
 ///|
-fn skip_time_sep(s : StringView, pos : Int) -> Int {
+fn skip_time_sep(s : StringView, pos : Int32) -> Int32 {
   match s.get_char(pos) {
     Some(':') => pos + 1
     _ => pos
@@ -573,14 +573,14 @@ fn skip_time_sep(s : StringView, pos : Int) -> Int {
 
 ///|
 fn datetime_to_epoch(
-  year : Int,
-  month : Int,
-  day : Int,
-  hour : Int,
-  min : Int,
-  sec : Int,
-  ms : Int,
-  tz_offset? : TzOffset = Utc,
+  year : Int32,
+  month : Int32,
+  day : Int32,
+  hour : Int32,
+  min : Int32,
+  sec : Int32,
+  ms : Int32,
+  tz_offset~ : TzOffset = Utc,
 ) -> Int64 {
   // Convert TzOffset to minute-based offset and normalize to UTC
   let offset_min = tz_offset_to_minutes(tz_offset)
@@ -633,7 +633,7 @@ fn datetime_to_epoch(
 /// Uses Howard Hinnant's algorithm.
 
 ///|
-fn days_from_epoch(year : Int, month : Int, day : Int) -> Int {
+fn days_from_epoch(year : Int32, month : Int32, day : Int32) -> Int32 {
   let y = if month <= 2 { year - 1 } else { year }
   let era = (if y >= 0 { y } else { y - 399 }) / 400
   let yoe = y - era * 400
@@ -647,7 +647,7 @@ fn days_from_epoch(year : Int, month : Int, day : Int) -> Int {
 /// Uses Howard Hinnant's algorithm.
 
 ///|
-fn epoch_days_to_civil(total_days : Int) -> (Int, Int, Int) {
+fn epoch_days_to_civil(total_days : Int32) -> (Int32, Int32, Int32) {
   let z = total_days + 719468
   let era = (if z >= 0 { z } else { z - 146096 }) / 146097
   let doe = z - era * 146097
@@ -664,7 +664,7 @@ fn epoch_days_to_civil(total_days : Int) -> (Int, Int, Int) {
 /// Returns the number of days in the given month, accounting for leap years.
 
 ///|
-fn days_in_month(year : Int, month : Int) -> Int {
+fn days_in_month(year : Int32, month : Int32) -> Int32 {
   match month {
     1 => 31
     2 => if is_leap_year(year) { 29 } else { 28 }
@@ -685,7 +685,7 @@ fn days_in_month(year : Int, month : Int) -> Int {
 /// Returns whether the given year is a leap year.
 
 ///|
-fn is_leap_year(year : Int) -> Bool {
+fn is_leap_year(year : Int32) -> Bool {
   year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
@@ -705,7 +705,7 @@ fn is_leap_year(year : Int) -> Bool {
 ///|
 pub fn epoch_to_iso8601(
   epoch_ms : Int64,
-  tz_offset? : TzOffset = Utc,
+  tz_offset~ : TzOffset = Utc,
 ) -> String {
   // Resolve Local before retaining for TZ suffix formatting
   let resolved_tz = match tz_offset {
@@ -738,7 +738,7 @@ pub fn epoch_to_iso8601(
   // Compute year/month/day from total_days (Howard Hinnant's algorithm)
   let (year, month, day) = epoch_days_to_civil(total_days)
   // Build the string
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   buf.write_string(pad4(year))
   buf.write_char('-')
   buf.write_string(pad2(month))
@@ -787,7 +787,7 @@ pub fn epoch_to_iso8601(
 /// Zero-pads an integer to 2 digits.
 
 ///|
-fn pad2(n : Int) -> String {
+fn pad2(n : Int32) -> String {
   if n < 10 {
     "0" + n.to_string()
   } else {
@@ -798,7 +798,7 @@ fn pad2(n : Int) -> String {
 /// Zero-pads an integer to 3 digits.
 
 ///|
-fn pad3(n : Int) -> String {
+fn pad3(n : Int32) -> String {
   if n < 10 {
     "00" + n.to_string()
   } else if n < 100 {
@@ -811,7 +811,7 @@ fn pad3(n : Int) -> String {
 /// Zero-pads an integer to 4 digits. Handles negative values for BCE years.
 
 ///|
-fn pad4(n : Int) -> String {
+fn pad4(n : Int32) -> String {
   if n < 0 {
     "-" + pad4(-n)
   } else if n < 10 {
@@ -828,7 +828,7 @@ fn pad4(n : Int) -> String {
 /// Floor division that rounds toward negative infinity (Python-style).
 
 ///|
-fn floor_div(a : Int, b : Int) -> Int {
+fn floor_div(a : Int32, b : Int32) -> Int32 {
   if (a >= 0) == (b > 0) {
     a / b
   } else {
@@ -839,7 +839,7 @@ fn floor_div(a : Int, b : Int) -> Int {
 /// Floor modulo that always returns a non-negative result (Python-style).
 
 ///|
-fn floor_mod(a : Int, b : Int) -> Int {
+fn floor_mod(a : Int32, b : Int32) -> Int32 {
   a - floor_div(a, b) * b
 }
 

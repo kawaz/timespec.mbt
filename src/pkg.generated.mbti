@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "kawaz/timespec"
 
 import {
@@ -35,52 +35,70 @@ pub let second : Duration
 pub let week : Duration
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ParseError {
   ParseError(String)
-} derive(Eq, @debug.Debug)
+}
+pub fn ParseError::equal(Self, Self) -> Bool
 
 // Types and methods
-pub(all) struct Duration(Int64) derive(Compare, Eq, @debug.Debug)
+#derive(Compare, Eq, @debug.Debug)
+pub(all) struct Duration(Int64)
+pub fn Duration::add(Self, Self) -> Self
+pub fn Duration::compare(Self, Self) -> Int32
+pub fn Duration::equal(Self, Self) -> Bool
+pub fn Duration::neg(Self) -> Self
 pub fn Duration::scale(Self, Int64) -> Self
+pub fn Duration::sub(Self, Self) -> Self
 pub fn Duration::to_ms(Self) -> Int64
 pub impl Add for Duration
 pub impl Neg for Duration
 pub impl Sub for Duration
 
-pub(all) struct EpochTime(Int64) derive(Compare, Eq, @debug.Debug)
+#derive(Compare, Eq, @debug.Debug)
+pub(all) struct EpochTime(Int64)
 pub fn EpochTime::add_duration(Self, Duration) -> Self
+pub fn EpochTime::compare(Self, Self) -> Int32
+pub fn EpochTime::equal(Self, Self) -> Bool
 pub fn EpochTime::to_ms(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Sign {
   Minus
   Plus
   Reject
-} derive(Eq, @debug.Debug)
+}
+pub fn Sign::equal(Self, Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TimeRange {
   since : TimeSpec?
   until : TimeSpec?
-} derive(Eq, @debug.Debug)
+}
+pub fn TimeRange::equal(Self, Self) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TimeSpec {
   Absolute(EpochTime, Duration)
   Relative(EpochTime, Duration)
-} derive(Eq, @debug.Debug)
+}
 pub fn TimeSpec::duration(Self) -> Duration
 pub fn TimeSpec::epoch(Self) -> EpochTime
+pub fn TimeSpec::equal(Self, Self) -> Bool
 pub fn TimeSpec::is_absolute(Self) -> Bool
 pub fn TimeSpec::to_cli_string(Self, epoch? : EpochTime) -> String
 pub fn TimeSpec::to_epoch_ms(Self) -> Int64
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TzOffset {
   Utc
   Local
-  Hour(Int)
-  Min(Int)
-} derive(Eq, @debug.Debug)
+  Hour(Int32)
+  Min(Int32)
+}
+pub fn TzOffset::equal(Self, Self) -> Bool
 pub fn TzOffset::equal_offset(Self, Self) -> Bool
 
 // Type aliases
 
 // Traits
-

@@ -80,17 +80,18 @@ Example use cases:
 pub(all) enum TzOffset {
   Utc          // → Z
   Local        // → ローカルTZ取得
-  Hour(Int)    // Hour(9) → +09:00
-  Min(Int)     // Min(330) → +05:30
+  Hour(Int32)  // Hour(9) → +09:00
+  Min(Int32)   // Min(330) → +05:30
 }
 ```
 
 ### ParseError
 
 ```moonbit
+#derive(Eq, Debug)
 pub(all) suberror ParseError {
   ParseError(String)
-} derive(Eq, Show)
+}
 ```
 
 ## Public API
@@ -99,46 +100,46 @@ pub(all) suberror ParseError {
 // Duration パース
 pub fn parse_duration(
   input : String,
-  default_sign? : Sign = Plus
+  default_sign~ : Sign = Plus
 ) -> Duration!ParseError
 
 // 単一 TimeSpec パース（datetime + duration の複合入力、マルチパス方式）
 pub fn parse_timespec(
   input : String,
-  epoch? : EpochTime = EpochTime(0L),
-  default_sign? : Sign = Plus,
-  default_tz_offset? : TzOffset = Local,
-  now? : () -> UInt64 = @env.now,
-  parse_datetime? : (String) -> Int64? = default_parse_datetime
+  epoch~ : EpochTime = EpochTime(0L),
+  default_sign~ : Sign = Plus,
+  default_tz_offset~ : TzOffset = Local,
+  now~ : () -> UInt64 = @env.now,
+  parse_datetime~ : (String) -> Int64? = default_parse_datetime
 ) -> TimeSpec?!ParseError
 
 // TimeRange パース
 pub fn parse_range(
-  input? : String = "",
-  since? : String = "",
-  until? : String = "",
-  epoch? : EpochTime = EpochTime(0L),
-  default_sign? : Sign = Plus,
-  default_tz_offset? : TzOffset = Local,
-  now? : () -> UInt64 = @env.now,
-  swap? : Bool = false,
-  parse_datetime? : (String) -> Int64? = default_parse_datetime
+  input~ : String = "",
+  since~ : String = "",
+  until~ : String = "",
+  epoch~ : EpochTime = EpochTime(0L),
+  default_sign~ : Sign = Plus,
+  default_tz_offset~ : TzOffset = Local,
+  now~ : () -> UInt64 = @env.now,
+  swap~ : Bool = false,
+  parse_datetime~ : (String) -> Int64? = default_parse_datetime
 ) -> TimeRange!ParseError
 
 // TzOffset パース
 pub fn parse_tz_offset(s : String) -> TzOffset!ParseError
 
 // 再シリアライズ
-pub fn TimeSpec::to_cli_string(self : TimeSpec, epoch? : EpochTime = EpochTime(0L)) -> String
+pub fn TimeSpec::to_cli_string(self : TimeSpec, epoch~ : EpochTime = EpochTime(0L)) -> String
 
 // epoch → ISO 8601（TzOffset 対応）
-pub fn epoch_to_iso8601(epoch_ms : Int64, tz_offset? : TzOffset = Utc) -> String
+pub fn epoch_to_iso8601(epoch_ms : Int64, tz_offset~ : TzOffset = Utc) -> String
 
 // デフォルト datetime パーサ（差し替え用に公開）
 pub fn default_parse_datetime(s : String) -> Int64?
 
 // カスタム TZ 付き datetime パーサ生成
-pub fn make_parse_datetime(default_tz_offset? : TzOffset = Local) -> (String) -> Int64?
+pub fn make_parse_datetime(default_tz_offset~ : TzOffset = Local) -> (String) -> Int64?
 
 // ローカルタイムゾーンオフセット取得
 pub fn local_tz_offset() -> TzOffset
