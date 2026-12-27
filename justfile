@@ -109,7 +109,7 @@ check-version-bumped: (_check-version-bumped "src/" "moon.mod" "src/moon.pkg")
 
 [private]
 _check-version-bumped *target_paths:
-    if ! bump-semver vcs diff -q main@origin -- "$@" --excludes 'glob:src/**/*_wbtest.mbt' --excludes 'glob:src/**/*_test.mbt'; then bump-semver compare gt moon.mod vcs:main@origin; fi
+    if ! bump-semver vcs diff -q main@origin --excludes 'glob:src/**/*_wbtest.mbt' --excludes 'glob:src/**/*_test.mbt' -- "$@"; then bump-semver compare gt moon.mod vcs:main@origin; fi
 
 # moon.mod の version を bump (= patch/minor/major) して release commit を作成
 bump-version level="patch": ensure-clean

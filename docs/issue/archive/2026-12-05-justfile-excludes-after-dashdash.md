@@ -1,6 +1,7 @@
 ---
 title: justfile の check-version-bumped で --excludes が -- の後ろにあり、テストだけの変更でも version の bump を求める
-status: open
+status: resolved
+close_reason: --excludes を -- の前へ移した
 category: bug
 created: 2026-12-05T00:00:00+09:00
 origin: kawaz/bump-semver のセッションから
@@ -32,5 +33,5 @@ bump-semver 側の canonical justfile は `--excludes` を `--` の前へ移し�
 
 ## 受け入れ条件
 
-- [ ] `just push` で `looks like a flag` の警告が出ない
-- [ ] テストファイルだけの変更で version の bump を求められない
+- [x] `just push` で `looks like a flag` の警告が出ない
+- [x] テストファイルだけの変更で version の bump を求められない
